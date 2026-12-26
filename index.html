@@ -1,0 +1,332 @@
+```html
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#102f63" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="description" content="टावर वैगन लॉगबुक (Tower Wagon Logbook) - भारतीय रेलवे फ़ील्ड ऑपरेशन के लिए ऑफ़लाइन लॉगबुक ऐप" />
+  <title>टावर वैगन लॉगबुक | Tower Wagon Logbook</title>
+
+  <!-- Inline Web App Manifest via Data URI for PWA readiness -->
+  <link rel="manifest" href="data:application/manifest+json,{
+    %22name%22:%22टावर%20वैगन%20लॉगबुक%22,
+    %22short_name%22:%22TW%20Logbook%22,
+    %22start_url%22:%22.%22,
+    %22display%22:%22standalone%22,
+    %22background_color%22:%22%23f1f5f9%22,
+    %22theme_color%22:%22%23102f63%22,
+    %22icons%22:[{%22src%22:%22data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%23102f63'/%3E%3Crect x='24' y='22' width='52' height='42' rx='8' fill='none' stroke='white' stroke-width='6'/%3E%3Ccircle cx='36' cy='76' r='6' fill='white'/%3E%3Ccircle cx='64' cy='76' r='6' fill='white'/%3E%3Cline x1='30' y1='42' x2='70' y2='42' stroke='white' stroke-width='5'/%3E%3C/svg%3E%22,%22sizes%22:%22192x192%22,%22type%22:%22image/svg+xml%22}]
+  }" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Noto Sans Devanagari & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans Devanagari', sans-serif;
+      background-color: #e9eef5;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: contain;
+    }
+
+    /* Smooth drawer & modal transitions */
+    .drawer-backdrop {
+      transition: opacity 0.25s ease;
+    }
+    .drawer-panel {
+      transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .modal-box {
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+
+    /* Touch press feedback */
+    .press-effect:active {
+      transform: scale(0.97);
+    }
+
+    /* Hide scrollbar for clean pill rows if needed */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Prevent text selection on long-press station pills */
+    .station-pill {
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    /* Toast animation */
+    @keyframes slideUpFade {
+      0% { opacity: 0; transform: translate(-50%, 16px); }
+      15% { opacity: 1; transform: translate(-50%, 0); }
+      85% { opacity: 1; transform: translate(-50%, 0); }
+      100% { opacity: 0; transform: translate(-50%, 10px); }
+    }
+    .toast-animate {
+      animation: slideUpFade 2.6s ease forwards;
+    }
+
+    /* Tabular numbers for live clock & meters */
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex justify-center">
+
+  <!-- Main Mobile-First App Shell -->
+  <div class="w-full max-w-[480px] min-h-screen bg-[#f1f5f9] shadow-2xl flex flex-col relative pb-10">
+
+    <!-- 1. Sticky Navy Header -->
+    <header class="sticky top-0 z-30 bg-[#102f63] text-white px-4 py-3.5 shadow-md flex items-center justify-between gap-2">
+      <div class="flex items-center gap-3 min-w-0">
+        <!-- Train / Tower Wagon Icon Box -->
+        <div class="w-11 h-11 rounded-xl bg-white/10 border border-white/20 flex items-center justify-center shrink-0">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="3" width="16" height="14" rx="3" />
+            <path d="M4 11h16" />
+            <path d="M12 3v8" />
+            <path d="m8 17-2 4" />
+            <path d="m16 17 2 4" />
+            <path d="M9 21h6" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 id="hdrTitle" class="text-[17px] font-bold leading-tight truncate">टावर वैगन लॉगबुक</h1>
+          <p id="liveClock" class="text-xs text-blue-100/90 tabular-nums mt-0.5 font-medium">--:--:-- | --/--/----</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <!-- Language Toggle -->
+        <button id="langToggleBtn" type="button" class="press-effect px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 border border-white/25 text-xs font-bold tracking-wide transition">
+          EN
+        </button>
+        <!-- Menu Button -->
+        <button id="menuOpenBtn" type="button" class="press-effect px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 border border-white/25 text-xs font-bold flex items-center gap-1.5 transition">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="4" y1="6" x2="20" y2="6" />
+            <line x1="4" y1="12" x2="20" y2="12" />
+            <line x1="4" y1="18" x2="20" y2="18" />
+          </svg>
+          <span data-i18n="menu">मेनू</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- PWA Install Banner (Visible automatically when installable on HTTPS) -->
+    <div id="pwaInstallBanner" class="hidden mx-3.5 mt-3 p-3 rounded-2xl bg-[#e0ecff] border border-[#93c5fd] flex items-center justify-between gap-2 shadow-xs">
+      <div class="text-xs font-bold text-[#102f63] leading-snug" data-i18n="installBannerText">
+        📲 इस ऐप को फ़ोन में इंस्टॉल करें (ऑफ़लाइन चलेगा)
+      </div>
+      <button id="pwaInstallBtn" type="button" class="press-effect shrink-0 px-3 py-1.5 rounded-xl bg-[#102f63] text-white text-xs font-bold shadow-xs" data-i18n="installBtn">
+        इंस्टॉल करें
+      </button>
+    </div>
+
+    <!-- Main Scrollable Content -->
+    <main class="p-3.5 space-y-4 flex-1">
+
+      <!-- 2. Duty Sign On / Sign Off Card -->
+      <section class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
+        <div class="grid grid-cols-2 gap-3">
+          <!-- Sign On Button -->
+          <button id="signOnBtn" type="button" class="press-effect bg-[#0c8546] hover:bg-[#096e39] text-white font-bold text-base py-3.5 rounded-xl shadow-sm transition flex items-center justify-center gap-1.5">
+            <span data-i18n="signOn">साइन ऑन</span>
+          </button>
+
+          <!-- Sign Off Button -->
+          <button id="signOffBtn" type="button" class="press-effect bg-[#c81e3b] hover:bg-[#a91831] text-white font-bold text-base py-3.5 rounded-xl shadow-sm transition flex items-center justify-center gap-1.5">
+            <span data-i18n="signOff">साइन ऑफ़</span>
+          </button>
+
+          <!-- Sign On Status Box -->
+          <div class="rounded-xl bg-[#f0fdf6] border border-[#bbf7d0] p-3 flex items-center justify-between gap-1">
+            <div class="min-w-0">
+              <div id="signOnTimeDisplay" class="text-lg font-extrabold text-slate-900 tabular-nums leading-tight">--:--</div>
+              <div id="signOnStatusLabel" class="text-[11px] font-medium text-[#0c8546] mt-0.5 truncate" data-i18n="notRecorded">समय दर्ज नहीं</div>
+            </div>
+            <button type="button" onclick="openTimeEditModal('signOn')" class="press-effect px-2.5 py-1.5 rounded-lg bg-white border border-[#86efac] text-[#0c8546] text-xs font-bold shadow-xs shrink-0" data-i18n="edit">
+              एडिट
+            </button>
+          </div>
+
+          <!-- Sign Off Status Box -->
+          <div class="rounded-xl bg-[#fff1f2] border border-[#fecdd3] p-3 flex items-center justify-between gap-1">
+            <div class="min-w-0">
+              <div id="signOffTimeDisplay" class="text-lg font-extrabold text-slate-900 tabular-nums leading-tight">--:--</div>
+              <div id="signOffStatusLabel" class="text-[11px] font-medium text-[#c81e3b] mt-0.5 truncate" data-i18n="notRecorded">समय दर्ज नहीं</div>
+            </div>
+            <button type="button" onclick="openTimeEditModal('signOff')" class="press-effect px-2.5 py-1.5 rounded-lg bg-white border border-[#fda4af] text-[#c81e3b] text-xs font-bold shadow-xs shrink-0" data-i18n="edit">
+              एडिट
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Readings Card ('शुरुआती रीडिंग' / 'अंतिम रीडिंग') -->
+      <section class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
+        <!-- Header & Opening/Closing Tabs -->
+        <div class="flex items-center justify-between gap-2 mb-3.5">
+          <h2 id="readingCardTitle" class="text-[17px] font-bold text-[#102f63]" data-i18n="openingReading">शुरुआती रीडिंग</h2>
+          <div class="inline-flex bg-slate-100 p-1 rounded-xl border border-slate-200">
+            <button id="tabOpeningBtn" type="button" onclick="switchReadingTab('opening')" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-[#102f63] text-white shadow-xs transition" data-i18n="tabOpening">
+              शुरुआती
+            </button>
+            <button id="tabClosingBtn" type="button" onclick="switchReadingTab('closing')" class="px-2.5 py-1 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition" data-i18n="tabClosing">
+              अंतिम
+            </button>
+          </div>
+        </div>
+
+        <!-- Common Wagon Number Input -->
+        <div class="mb-3">
+          <label for="wagonNumberInput" class="block text-xs font-bold text-slate-700 mb-1" data-i18n="wagonNo">टावर वैगन नंबर</label>
+          <input id="wagonNumberInput" type="text" placeholder="जैसे: 8-W / TW-1234"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 text-base font-medium placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#102f63]/30 focus:border-[#102f63]" />
+        </div>
+
+        <!-- Opening Readings Grid -->
+        <div id="openingReadingsPanel" class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="openE1" class="block text-xs font-bold text-slate-700 mb-1" data-i18n="engine1">इंजन 1 घंटा मीटर</label>
+            <input id="openE1" type="number" step="0.01" inputmode="decimal" placeholder="0.00"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 text-base font-semibold tabular-nums placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#102f63]/30 focus:border-[#102f63]" />
+          </div>
+          <div>
+            <label for="openE2" class="block text-xs font-bold text-slate-700 mb-1" data-i18n="engine2">इंजन 2 घंटा मीटर</label>
+            <input id="openE2" type="number" step="0.01" inputmode="decimal" placeholder="0.00"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 text-base font-semibold tabular-nums placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#102f63]/30 focus:border-[#102f63]" />
+          </div>
+          <div>
+            <label for="openKm" class="block text-xs font-bold text-slate-700 mb-1" data-i18n="kmOpen">बंद किलोमीटर (शुरुआती)</label>
+            <input id="openKm" type="number" step="0.01" inputmode="decimal" placeholder="0.00"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 text-base font-semibold tabular-nums placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#102f63]/30 focus:border-[#102f63]" />
+          </div>
+          <div>
+            <label for="openDiesel" class="block text-xs font-bold text-slate-700 mb-1" data-i18n="dieselOpen">डीज़ल (L)</label>
+            <input id="openDiesel" type="number" step="0.01" inputmode="decimal" placeholder="0.00"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 text-base font-semibold tabular-nums placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#102f63]/30 focus:border-[#102f63]" />
+          </div>
+        </div>
+
+        <!-- Closing Readings Grid (hidden initially) -->
+        <div id="closingReadingsPanel" class="grid grid-cols-2 gap-3 hidden">
+          <div>
+            <label for="closeE1" class="block text-xs font-bold text-slate-700 mb-1" data-i18n="engine1">इंजन 1 घंटा मीटर</label>
+            <input id="closeE1" type="number" step="0.01" inputmode="decimal" placeholder="0.00"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-blue-50/50 border border-blue-200 text-slate-900 text-base font-semibold tabular-nums placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#102f63]/30 focus:border-[#102f63]" />
+          </div>
+          <div>
+            <label for="closeE2" class="block text-xs font-bold text-slate-700 mb-1" data-i18n="engine2">इंजन 2 घंटा मीटर</label>
+            <input id="closeE2" type="number" step="0.01" inputmode="decimal" placeholder="0.00"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-blue-50/50 border border-blue-200 text-slate-900 text-base font-semibold tabular-nums placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#102f63]/30 focus:border-[#102f63]" />
+          </div>
+          <div>
+            <label for="closeKm" class="block text-xs font-bold text-slate-700 mb-1" data-i18n="kmClose">बंद किलोमीटर (अंतिम)</label>
+            <input id="closeKm" type="number" step="0.01" inputmode="decimal" placeholder="0.00"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-blue-50/50 border border-blue-200 text-slate-900 text-base font-semibold tabular-nums placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#102f63]/30 focus:border-[#102f63]" />
+          </div>
+          <div>
+            <label for="closeDiesel" class="block text-xs font-bold text-slate-700 mb-1" data-i18n="dieselClose">डीज़ल शेष (L)</label>
+            <input id="closeDiesel" type="number" step="0.01" inputmode="decimal" placeholder="0.00"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-blue-50/50 border border-blue-200 text-slate-900 text-base font-semibold tabular-nums placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#102f63]/30 focus:border-[#102f63]" />
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Summary Card ('आज का कुल हिसाब') -->
+      <section class="bg-gradient-to-br from-[#0e326e] to-[#0a2350] text-white rounded-2xl p-4 shadow-md">
+        <div class="flex items-center justify-between gap-2 mb-3.5">
+          <h2 class="text-[17px] font-bold tracking-wide" data-i18n="summaryTitle">आज का कुल हिसाब</h2>
+          <button id="openHistoryBtn" type="button" class="press-effect px-3 py-1 rounded-full bg-white/15 hover:bg-white/25 border border-white/25 text-xs font-semibold transition">
+            <span data-i18n="dutyHistoryBtn">ड्यूटी हिस्ट्री</span> (<span id="historyCountBadge">0</span>)
+          </button>
+        </div>
+
+        <!-- 3 Stat Boxes -->
+        <div class="grid grid-cols-3 gap-2.5 mb-3">
+          <!-- Engine Run -->
+          <div class="rounded-xl bg-white/10 border border-white/15 p-2.5 text-center">
+            <div class="text-[11px] text-blue-100/90 font-medium" data-i18n="engineRun">इंजन चला</div>
+            <div class="text-[15px] font-extrabold mt-0.5 tabular-nums"><span id="sumEngineTotal">0.00</span> <span class="text-[11px] font-semibold" data-i18n="hrsUnit">घंटा</span></div>
+            <div class="text-[10px] text-blue-100/80 mt-1 tabular-nums leading-tight">
+              E1:<span id="sumE1">0.00</span> | E2:<span id="sumE2">0.00</span>
+            </div>
+          </div>
+
+          <!-- Distance -->
+          <div class="rounded-xl bg-white/10 border border-white/15 p-2.5 text-center">
+            <div class="text-[11px] text-blue-100/90 font-medium" data-i18n="distanceRun">दूरी चली</div>
+            <div class="text-[15px] font-extrabold mt-0.5 tabular-nums"><span id="sumKm">0.00</span> <span class="text-[11px] font-semibold" data-i18n="kmUnit">किमी</span></div>
+          </div>
+
+          <!-- Diesel Used -->
+          <div class="rounded-xl bg-white/10 border border-white/15 p-2.5 text-center">
+            <div class="text-[11px] text-blue-100/90 font-medium" data-i18n="fuelUsed">कुल खपत</div>
+            <div class="text-[15px] font-extrabold mt-0.5 tabular-nums"><span id="sumDiesel">0.00</span> <span class="text-[11px] font-semibold">L</span></div>
+          </div>
+        </div>
+
+        <!-- Total Duty Bar -->
+        <div class="rounded-xl bg-white/10 border border-white/15 px-3.5 py-2.5 flex items-center justify-between">
+          <span class="text-sm font-semibold text-blue-50" data-i18n="totalDuty">कुल ड्यूटी</span>
+          <span id="totalDutyDisplay" class="text-sm font-extrabold tabular-nums text-white">-- घंटे -- मिनट</span>
+        </div>
+
+        <!-- Save Duty to History Button -->
+        <button id="saveDutyBtn" type="button" class="press-effect mt-3 w-full py-2.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-xs font-bold tracking-wide text-white transition flex items-center justify-center gap-1.5">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" />
+            <polyline points="17 21 17 13 7 13 7 21" />
+            <polyline points="7 3 7 8 15 8" />
+          </svg>
+          <span data-i18n="saveDutyBtn">ड्यूटी सेव करें</span>
+        </button>
+      </section>
+
+      <!-- 5. Station Route Card ('स्टेशन रूट') -->
+      <section class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
+        <div class="flex items-center gap-2 mb-1">
+          <span class="w-2.5 h-2.5 rounded-full border-2 border-[#102f63] inline-block"></span>
+          <h2 class="text-[16px] font-bold text-[#102f63]" data-i18n="stationRoute">स्टेशन रूट</h2>
+        </div>
+        <p class="text-xs text-slate-500 mb-3" data-i18n="longPressHint">(डिलीट करने के लिए बटन को दबाकर रखें / Long Press)</p>
+
+        <!-- Add Station Input Row -->
+        <div class="flex gap-2">
+          <input id="stationInput" type="text" placeholder="स्टेशन का नाम लिखें (जैसे: बक्सर)"
+            class="flex-1 min-w-0 px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 text-sm font-medium placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#102f63]/30 focus:border-[#102f63]" />
+          <button id="addStationBtn" type="button" class="press-effect px-4 py-2.5 rounded-xl bg-[#102f63] hover:bg-[#0b2248] text-white text-sm font-bold shrink-0 shadow-xs transition">
+            <span data-i18n="addBtn">+ जोड़ें</span>
+          </button>
+        </div>
+
+        <!-- Station Chips Container -->
+        <div id="stationsList" class="flex flex-wrap gap-2 mt-3"></div>
+      </section>
+
+      <!-- 6. Line Number & Movement Logging Card ('लाइन नंबर चुनें') -->
+      <section class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <h2 class="text-[16px] font-bold text-slate-900" data-i18n="selectLine">लाइन नंबर चुनें</h2>
+          <span id="selectedLineBadge" class="px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-[#102f63] text-xs font-bold">लाइन 1</span>
+        </div>
+
+        <!-- 5 Line Number Buttons -->
+        <div id="lin
