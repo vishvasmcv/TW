@@ -329,4 +329,1121 @@
         </div>
 
         <!-- 5 Line Number Buttons -->
-        <div id="lin
+        <div id="lineNumberButtons" class="grid grid-cols-5 gap-2 mb-3">
+          <!-- Generated dynamically -->
+        </div>
+
+        <!-- 3 Line Type Buttons -->
+        <div id="lineTypeButtons" class="grid grid-cols-3 gap-2 mb-3">
+          <button type="button" data-type="main" class="line-type-btn press-effect py-2.5 px-1 rounded-xl border text-xs font-bold transition" data-i18n="mainLine">मेन लाइन</button>
+          <button type="button" data-type="loop" class="line-type-btn press-effect py-2.5 px-1 rounded-xl border text-xs font-bold transition" data-i18n="loopLine">लूप लाइन</button>
+          <button type="button" data-type="manual" class="line-type-btn press-effect py-2.5 px-1 rounded-xl border text-xs font-bold transition" data-i18n="manualLine">मैनुअल</button>
+        </div>
+
+        <!-- Manual Line Input (Visible when 'manual' selected) -->
+        <div id="manualLineWrap" class="mb-3 hidden">
+          <input id="manualLineInput" type="text" placeholder="लाइन / साइडिंग का नाम लिखें (जैसे: YD-2)"
+            class="w-full px-3.5 py-2 rounded-xl bg-amber-50/50 border border-amber-300 text-slate-900 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-amber-400" />
+        </div>
+
+        <!-- Arrival & Departure Action Buttons -->
+        <div class="grid grid-cols-2 gap-3 mt-1">
+          <button id="arrivalBtn" type="button" class="press-effect bg-[#102f63] hover:bg-[#0b234a] text-white rounded-2xl py-3.5 px-2 shadow-sm text-center transition">
+            <div class="text-base font-extrabold" data-i18n="arrival">आगमन</div>
+            <div class="text-[11px] text-blue-100 mt-0.5 leading-tight" data-i18n="recordNow24h">अभी का 24h समय दर्ज करें</div>
+          </button>
+
+          <button id="departureBtn" type="button" class="press-effect bg-[#d95802] hover:bg-[#b84900] text-white rounded-2xl py-3.5 px-2 shadow-sm text-center transition">
+            <div class="text-base font-extrabold" data-i18n="departure">प्रस्थान</div>
+            <div class="text-[11px] text-orange-100 mt-0.5 leading-tight" data-i18n="recordNow24h">अभी का 24h समय दर्ज करें</div>
+          </button>
+        </div>
+      </section>
+
+      <!-- 7. Today's Log List Card ('आज की लॉग सूची') -->
+      <section class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <h2 class="text-[16px] font-bold text-slate-900" data-i18n="todayLogs">आज की लॉग सूची</h2>
+          <span id="logCountBadge" class="px-2.5 py-1 rounded-full bg-slate-100 border border-slate-200 text-slate-700 text-xs font-bold">0 एंट्री</span>
+        </div>
+
+        <div id="logsContainer" class="space-y-2.5">
+          <!-- Logs or empty state injected here -->
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Slide-out Menu Drawer -->
+  <div id="drawerBackdrop" class="drawer-backdrop fixed inset-0 bg-slate-900/50 z-40 opacity-0 pointer-events-none"></div>
+  <aside id="drawerPanel" class="drawer-panel fixed top-0 right-0 h-full w-72 max-w-[85vw] bg-white z-50 shadow-2xl translate-x-full flex flex-col">
+    <div class="bg-[#102f63] text-white p-4 flex items-center justify-between">
+      <h3 class="font-bold text-base" data-i18n="menuTitle">मेनू और बैकअप</h3>
+      <button id="menuCloseBtn" type="button" class="w-8 h-8 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center font-bold text-lg">×</button>
+    </div>
+
+    <div class="p-3 space-y-2 flex-1 overflow-y-auto">
+      <button id="menuHistoryBtn" type="button" class="w-full text-left px-3.5 py-3 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-800 font-semibold text-sm flex items-center gap-3">
+        <span>📋</span> <span data-i18n="dutyHistoryBtn">ड्यूटी हिस्ट्री</span>
+      </button>
+
+      <button id="exportCsvBtn" type="button" class="w-full text-left px-3.5 py-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 font-semibold text-sm flex items-center gap-3">
+        <span>📊</span> <span data-i18n="exportCsv">CSV एक्सपोर्ट करें</span>
+      </button>
+
+      <button id="exportJsonBtn" type="button" class="w-full text-left px-3.5 py-3 rounded-xl bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-800 font-semibold text-sm flex items-center gap-3">
+        <span>💾</span> <span data-i18n="exportJson">JSON बैकअप डाउनलोड</span>
+      </button>
+
+      <hr class="my-2 border-slate-200" />
+
+      <button id="resetDutyBtn" type="button" class="w-full text-left px-3.5 py-3 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 font-semibold text-sm flex items-center gap-3">
+        <span>🔄</span> <span data-i18n="resetDuty">मौजूदा ड्यूटी रीसेट करें</span>
+      </button>
+
+      <button id="clearAllBtn" type="button" class="w-full text-left px-3.5 py-3 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 font-semibold text-sm flex items-center gap-3">
+        <span>🗑️</span> <span data-i18n="clearAll">सारा डेटा मिटाएँ</span>
+      </button>
+    </div>
+
+    <div class="p-3 border-t border-slate-200 text-center text-[11px] text-slate-400">
+      Offline PWA • LocalStorage Saved
+    </div>
+  </aside>
+
+  <!-- Time Edit Modal -->
+  <div id="timeModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4">
+    <div class="modal-box bg-white rounded-2xl w-full max-w-xs p-4 shadow-xl">
+      <h3 id="timeModalTitle" class="font-bold text-slate-900 text-base mb-3" data-i18n="editTimeTitle">समय बदलें (24h)</h3>
+      <input id="timeModalInput" type="time" class="w-full px-3.5 py-3 rounded-xl bg-slate-50 border border-slate-300 text-lg font-bold text-center tabular-nums focus:outline-none focus:ring-2 focus:ring-[#102f63]" />
+      <div class="grid grid-cols-2 gap-2 mt-4">
+        <button id="timeModalCancelBtn" type="button" class="py-2.5 rounded-xl bg-slate-100 text-slate-700 font-bold text-sm" data-i18n="cancel">रद्द करें</button>
+        <button id="timeModalSaveBtn" type="button" class="py-2.5 rounded-xl bg-[#102f63] text-white font-bold text-sm" data-i18n="save">सेव करें</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Duty History Modal -->
+  <div id="historyModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4">
+    <div class="modal-box bg-white rounded-2xl w-full max-w-md max-h-[82vh] flex flex-col shadow-xl overflow-hidden">
+      <div class="bg-[#102f63] text-white px-4 py-3 flex items-center justify-between">
+        <h3 class="font-bold text-base" data-i18n="dutyHistoryBtn">ड्यूटी हिस्ट्री</h3>
+        <button id="historyModalCloseBtn" type="button" class="w-8 h-8 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center font-bold text-lg">×</button>
+      </div>
+      <div id="historyListContainer" class="p-3.5 space-y-3 overflow-y-auto flex-1 bg-slate-50">
+        <!-- Saved duties injected here -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Confirm Modal (No native alert/confirm) -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/55 p-4">
+    <div class="modal-box bg-white rounded-2xl w-full max-w-xs p-4 shadow-xl">
+      <p id="confirmMessage" class="text-sm font-semibold text-slate-800 mb-4 leading-relaxed"></p>
+      <div class="grid grid-cols-2 gap-2">
+        <button id="confirmCancelBtn" type="button" class="py-2.5 rounded-xl bg-slate-100 text-slate-700 font-bold text-sm" data-i18n="cancel">रद्द करें</button>
+        <button id="confirmOkBtn" type="button" class="py-2.5 rounded-xl bg-[#c81e3b] text-white font-bold text-sm" data-i18n="confirm">हाँ, करें</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastRoot" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none"></div>
+
+  <script>
+    // =========================================================
+    // 1. Translations Dictionary (Hindi default & English)
+    // =========================================================
+    const I18N = {
+      hi: {
+        appTitle: 'टावर वैगन लॉगबुक',
+        menu: 'मेनू',
+        menuTitle: 'मेनू और बैकअप',
+        signOn: 'साइन ऑन',
+        signOff: 'साइन ऑफ़',
+        notRecorded: 'समय दर्ज नहीं',
+        recorded: 'दर्ज किया गया',
+        edit: 'एडिट',
+        openingReading: 'शुरुआती रीडिंग',
+        closingReading: 'अंतिम रीडिंग',
+        tabOpening: 'शुरुआती',
+        tabClosing: 'अंतिम',
+        wagonNo: 'टावर वैगन नंबर',
+        wagonPlaceholder: 'जैसे: 8-W / TW-1234',
+        engine1: 'इंजन 1 घंटा मीटर',
+        engine2: 'इंजन 2 घंटा मीटर',
+        kmOpen: 'बंद किलोमीटर (शुरुआती)',
+        kmClose: 'बंद किलोमीटर (अंतिम)',
+        dieselOpen: 'डीज़ल (L)',
+        dieselClose: 'डीज़ल शेष (L)',
+        summaryTitle: 'आज का कुल हिसाब',
+        dutyHistoryBtn: 'ड्यूटी हिस्ट्री',
+        engineRun: 'इंजन चला',
+        distanceRun: 'दूरी चली',
+        fuelUsed: 'कुल खपत',
+        hrsUnit: 'घंटा',
+        kmUnit: 'किमी',
+        totalDuty: 'कुल ड्यूटी',
+        hrsShort: 'घंटे',
+        minShort: 'मिनट',
+        saveDutyBtn: 'ड्यूटी सेव करें',
+        stationRoute: 'स्टेशन रूट',
+        longPressHint: '(डिलीट करने के लिए बटन को दबाकर रखें / Long Press)',
+        stationPlaceholder: 'स्टेशन का नाम लिखें (जैसे: बक्सर)',
+        addBtn: '+ जोड़ें',
+        selectLine: 'लाइन नंबर चुनें',
+        lineWord: 'लाइन',
+        mainLine: 'मेन लाइन',
+        loopLine: 'लूप लाइन',
+        manualLine: 'मैनुअल',
+        manualPlaceholder: 'लाइन / साइडिंग का नाम लिखें (जैसे: YD-2)',
+        arrival: 'आगमन',
+        departure: 'प्रस्थान',
+        recordNow24h: 'अभी का 24h समय दर्ज करें',
+        todayLogs: 'आज की लॉग सूची',
+        entryWord: 'एंट्री',
+        emptyLogs: 'अभी कोई एंट्री दर्ज नहीं है। स्टेशन चुनें और आगमन या प्रस्थान दबाएँ।',
+        exportCsv: 'CSV एक्सपोर्ट करें',
+        exportJson: 'JSON बैकअप डाउनलोड',
+        resetDuty: 'मौजूदा ड्यूटी रीसेट करें',
+        clearAll: 'सारा डेटा मिटाएँ',
+        editTimeTitle: 'समय बदलें (24h)',
+        cancel: 'रद्द करें',
+        save: 'सेव करें',
+        confirm: 'हाँ, करें',
+        noHistory: 'अभी कोई पुरानी ड्यूटी सेव नहीं है।',
+        selectStationFirst: 'कृपया पहले कोई स्टेशन चुनें या जोड़ें।',
+        enterStationName: 'कृपया स्टेशन का नाम लिखें।',
+        dutySavedToast: 'ड्यूटी हिस्ट्री में सेव हो गई!',
+        signOnToast: 'साइन ऑन समय दर्ज हो गया:',
+        signOffToast: 'साइन ऑफ़ समय दर्ज हो गया:',
+        logAddedToast: 'लॉग दर्ज हो गया:',
+        confirmDeleteStation: 'क्या आप इस स्टेशन को हटाना चाहते हैं:',
+        confirmDeleteLog: 'क्या आप इस लॉग एंट्री को हटाना चाहते हैं?',
+        confirmResetDuty: 'क्या आप मौजूदा ड्यूटी (साइन ऑन/ऑफ़, रीडिंग और लॉग्स) रीसेट करना चाहते हैं? पुरानी हिस्ट्री सुरक्षित रहेगी।',
+        confirmClearAll: 'सावधान! क्या आप सारा डेटा (हिस्ट्री और स्टेशन सहित) पूरी तरह मिटाना चाहते हैं?',
+        noLogsToExport: 'एक्सपोर्ट करने के लिए कोई डेटा नहीं है।',
+        delete: 'हटाएँ',
+        liveSuffix: '(चालू)',
+        installBannerText: '📲 इस ऐप को फ़ोन में इंस्टॉल करें (ऑफ़लाइन चलेगा)',
+        installBtn: 'इंस्टॉल करें',
+        appInstalledToast: 'ऐप सफलतापूर्वक इंस्टॉल हो गया!'
+      },
+      en: {
+        appTitle: 'Tower Wagon Logbook',
+        menu: 'Menu',
+        menuTitle: 'Menu & Backup',
+        signOn: 'Sign On',
+        signOff: 'Sign Off',
+        notRecorded: 'Not recorded',
+        recorded: 'Recorded',
+        edit: 'Edit',
+        openingReading: 'Opening Reading',
+        closingReading: 'Closing Reading',
+        tabOpening: 'Opening',
+        tabClosing: 'Closing',
+        wagonNo: 'Tower Wagon Number',
+        wagonPlaceholder: 'e.g.: 8-W / TW-1234',
+        engine1: 'Engine 1 Hour Meter',
+        engine2: 'Engine 2 Hour Meter',
+        kmOpen: 'Odometer / KM (Open)',
+        kmClose: 'Odometer / KM (Close)',
+        dieselOpen: 'Diesel (L)',
+        dieselClose: 'Diesel Remaining (L)',
+        summaryTitle: "Today's Summary",
+        dutyHistoryBtn: 'Duty History',
+        engineRun: 'Engine Run',
+        distanceRun: 'Distance',
+        fuelUsed: 'Diesel Used',
+        hrsUnit: 'hrs',
+        kmUnit: 'km',
+        totalDuty: 'Total Duty',
+        hrsShort: 'hrs',
+        minShort: 'min',
+        saveDutyBtn: 'Save Duty to History',
+        stationRoute: 'Station Route',
+        longPressHint: '(Long press a station button to delete)',
+        stationPlaceholder: 'Enter station name (e.g.: Buxar)',
+        addBtn: '+ Add',
+        selectLine: 'Select Line Number',
+        lineWord: 'Line',
+        mainLine: 'Main Line',
+        loopLine: 'Loop Line',
+        manualLine: 'Manual',
+        manualPlaceholder: 'Enter line / siding name (e.g.: YD-2)',
+        arrival: 'Arrival',
+        departure: 'Departure',
+        recordNow24h: 'Record current 24h time',
+        todayLogs: "Today's Log List",
+        entryWord: 'Entries',
+        emptyLogs: 'No entries recorded yet. Select a station and tap Arrival or Departure.',
+        exportCsv: 'Export CSV',
+        exportJson: 'Download JSON Backup',
+        resetDuty: 'Reset Current Duty',
+        clearAll: 'Clear All Data',
+        editTimeTitle: 'Edit Time (24h)',
+        cancel: 'Cancel',
+        save: 'Save',
+        confirm: 'Yes, Proceed',
+        noHistory: 'No duty history saved yet.',
+        selectStationFirst: 'Please select or add a station first.',
+        enterStationName: 'Please enter a station name.',
+        dutySavedToast: 'Duty saved to history!',
+        signOnToast: 'Sign On recorded:',
+        signOffToast: 'Sign Off recorded:',
+        logAddedToast: 'Log recorded:',
+        confirmDeleteStation: 'Do you want to delete this station:',
+        confirmDeleteLog: 'Do you want to delete this log entry?',
+        confirmResetDuty: 'Reset current duty (sign on/off, readings & logs)? Saved history will remain safe.',
+        confirmClearAll: 'Warning! Delete ALL data including duty history and stations?',
+        noLogsToExport: 'No data available to export.',
+        delete: 'Delete',
+        liveSuffix: '(Live)',
+        installBannerText: '📲 Install this app on your phone (Works Offline)',
+        installBtn: 'Install',
+        appInstalledToast: 'App installed successfully!'
+      }
+    };
+
+    // =========================================================
+    // 2. State Management & LocalStorage Persistence
+    // =========================================================
+    const STORAGE_KEY = 'tw_logbook_pwa_v1';
+
+    function getDefaultState() {
+      return {
+        lang: 'hi',
+        readingTab: 'opening',
+        currentDuty: {
+          date: getTodayDateStr(),
+          signOn: '',   // "HH:MM"
+          signOff: '',  // "HH:MM"
+          wagonNo: '',
+          open: { e1: '', e2: '', km: '', diesel: '' },
+          close: { e1: '', e2: '', km: '', diesel: '' }
+        },
+        stations: ['बक्सर', 'रघुनाथपुर', 'डुमरांव'],
+        selectedStation: 'बक्सर',
+        selectedLine: 1,
+        lineType: 'main', // 'main' | 'loop' | 'manual'
+        manualLineText: '',
+        logs: [],
+        history: []
+      };
+    }
+
+    let state = loadState();
+    let editingTimeField = null;
+    let pendingConfirmCallback = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return getDefaultState();
+        const parsed = JSON.parse(raw);
+        return {
+          ...getDefaultState(),
+          ...parsed,
+          currentDuty: {
+            ...getDefaultState().currentDuty,
+            ...(parsed.currentDuty || {}),
+            open: { ...getDefaultState().currentDuty.open, ...(parsed.currentDuty?.open || {}) },
+            close: { ...getDefaultState().currentDuty.close, ...(parsed.currentDuty?.close || {}) }
+          }
+        };
+      } catch (e) {
+        return getDefaultState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        // Ignore storage quota errors
+      }
+    }
+
+    // Helper: translations
+    function t(key) {
+      return I18N[state.lang][key] || I18N.hi[key] || key;
+    }
+
+    // Helper: Date & Time formatting
+    function pad2(n) { return String(n).padStart(2, '0'); }
+
+    function getNowHHMM() {
+      const d = new Date();
+      return `${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+    }
+
+    function getNowHHMMSS() {
+      const d = new Date();
+      return `${pad2(d.getHours())}:${pad2(d.getMinutes())}:${pad2(d.getSeconds())}`;
+    }
+
+    function getTodayDateStr() {
+      const d = new Date();
+      return `${pad2(d.getDate())}/${pad2(d.getMonth() + 1)}/${d.getFullYear()}`;
+    }
+
+    // Calculate minutes difference between two HH:MM strings (handles overnight shift)
+    function calcDurationMinutes(startHHMM, endHHMM) {
+      if (!startHHMM || !endHHMM) return null;
+      const [sh, sm] = startHHMM.split(':').map(Number);
+      const [eh, em] = endHHMM.split(':').map(Number);
+      let startM = sh * 60 + sm;
+      let endM = eh * 60 + em;
+      if (endM < startM) endM += 24 * 60; // overnight
+      return endM - startM;
+    }
+
+    function numOrNull(v) {
+      if (v === '' || v === null || v === undefined) return null;
+      const n = parseFloat(v);
+      return Number.isFinite(n) ? n : null;
+    }
+
+    function calcSummary() {
+      const o = state.currentDuty.open;
+      const c = state.currentDuty.close;
+
+      const oe1 = numOrNull(o.e1), ce1 = numOrNull(c.e1);
+      const oe2 = numOrNull(o.e2), ce2 = numOrNull(c.e2);
+      const okm = numOrNull(o.km), ckm = numOrNull(c.km);
+      const od = numOrNull(o.diesel), cd = numOrNull(c.diesel);
+
+      const e1Diff = (oe1 !== null && ce1 !== null) ? Math.max(0, ce1 - oe1) : 0;
+      const e2Diff = (oe2 !== null && ce2 !== null) ? Math.max(0, ce2 - oe2) : 0;
+      const engineTotal = e1Diff + e2Diff;
+      const kmDiff = (okm !== null && ckm !== null) ? Math.max(0, ckm - okm) : 0;
+      const dieselUsed = (od !== null && cd !== null) ? Math.max(0, od - cd) : 0;
+
+      return { e1Diff, e2Diff, engineTotal, kmDiff, dieselUsed };
+    }
+
+    // =========================================================
+    // 3. UI Feedback: Toast & Custom Confirm Modal
+    // =========================================================
+    function showToast(msg) {
+      const root = document.getElementById('toastRoot');
+      root.innerHTML = '';
+      const el = document.createElement('div');
+      el.className = 'toast-animate px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold shadow-lg whitespace-nowrap';
+      el.textContent = msg;
+      root.appendChild(el);
+      setTimeout(() => {
+        if (el.parentNode) el.parentNode.removeChild(el);
+      }, 2700);
+    }
+
+    function openConfirmModal(message, onConfirm) {
+      document.getElementById('confirmMessage').textContent = message;
+      pendingConfirmCallback = onConfirm;
+      const modal = document.getElementById('confirmModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeConfirmModal() {
+      const modal = document.getElementById('confirmModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      pendingConfirmCallback = null;
+    }
+
+    // =========================================================
+    // 4. Live Clock
+    // =========================================================
+    function updateClock() {
+      const clockEl = document.getElementById('liveClock');
+      clockEl.textContent = `${getNowHHMMSS()} | ${getTodayDateStr()}`;
+      updateTotalDutyDisplay();
+    }
+
+    function updateTotalDutyDisplay() {
+      const el = document.getElementById('totalDutyDisplay');
+      const { signOn, signOff } = state.currentDuty;
+      if (signOn && signOff) {
+        const mins = calcDurationMinutes(signOn, signOff);
+        const h = Math.floor(mins / 60);
+        const m = mins % 60;
+        el.textContent = `${h} ${t('hrsShort')} ${m} ${t('minShort')}`;
+      } else if (signOn && !signOff) {
+        const mins = calcDurationMinutes(signOn, getNowHHMM());
+        const h = Math.floor(mins / 60);
+        const m = mins % 60;
+        el.textContent = `${h} ${t('hrsShort')} ${m} ${t('minShort')} ${t('liveSuffix')}`;
+      } else {
+        el.textContent = `-- ${t('hrsShort')} -- ${t('minShort')}`;
+      }
+    }
+
+    // =========================================================
+    // 5. Render Functions
+    // =========================================================
+    function applyLanguage() {
+      document.documentElement.lang = state.lang;
+      document.getElementById('hdrTitle').textContent = t('appTitle');
+      document.getElementById('langToggleBtn').textContent = state.lang === 'hi' ? 'EN' : 'हिं';
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        el.textContent = t(key);
+      });
+
+      document.getElementById('wagonNumberInput').placeholder = t('wagonPlaceholder');
+      document.getElementById('stationInput').placeholder = t('stationPlaceholder');
+      document.getElementById('manualLineInput').placeholder = t('manualPlaceholder');
+
+      // Update Reading Card title according to active tab
+      document.getElementById('readingCardTitle').textContent =
+        state.readingTab === 'opening' ? t('openingReading') : t('closingReading');
+
+      renderSignTimes();
+      renderSummary();
+      renderLineControls();
+      renderLogs();
+    }
+
+    function renderSignTimes() {
+      const { signOn, signOff } = state.currentDuty;
+      document.getElementById('signOnTimeDisplay').textContent = signOn || '--:--';
+      document.getElementById('signOnStatusLabel').textContent = signOn ? t('recorded') : t('notRecorded');
+      document.getElementById('signOffTimeDisplay').textContent = signOff || '--:--';
+      document.getElementById('signOffStatusLabel').textContent = signOff ? t('recorded') : t('notRecorded');
+      updateTotalDutyDisplay();
+    }
+
+    function renderReadingInputs() {
+      document.getElementById('wagonNumberInput').value = state.currentDuty.wagonNo || '';
+      document.getElementById('openE1').value = state.currentDuty.open.e1;
+      document.getElementById('openE2').value = state.currentDuty.open.e2;
+      document.getElementById('openKm').value = state.currentDuty.open.km;
+      document.getElementById('openDiesel').value = state.currentDuty.open.diesel;
+
+      document.getElementById('closeE1').value = state.currentDuty.close.e1;
+      document.getElementById('closeE2').value = state.currentDuty.close.e2;
+      document.getElementById('closeKm').value = state.currentDuty.close.km;
+      document.getElementById('closeDiesel').value = state.currentDuty.close.diesel;
+
+      switchReadingTab(state.readingTab, false);
+    }
+
+    function switchReadingTab(tab, shouldSave = true) {
+      state.readingTab = tab;
+      const openBtn = document.getElementById('tabOpeningBtn');
+      const closeBtn = document.getElementById('tabClosingBtn');
+      const openPanel = document.getElementById('openingReadingsPanel');
+      const closePanel = document.getElementById('closingReadingsPanel');
+      const title = document.getElementById('readingCardTitle');
+
+      if (tab === 'opening') {
+        openBtn.className = 'px-2.5 py-1 rounded-lg text-xs font-bold bg-[#102f63] text-white shadow-xs transition';
+        closeBtn.className = 'px-2.5 py-1 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition';
+        openPanel.classList.remove('hidden');
+        closePanel.classList.add('hidden');
+        title.textContent = t('openingReading');
+      } else {
+        closeBtn.className = 'px-2.5 py-1 rounded-lg text-xs font-bold bg-[#102f63] text-white shadow-xs transition';
+        openBtn.className = 'px-2.5 py-1 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition';
+        closePanel.classList.remove('hidden');
+        openPanel.classList.add('hidden');
+        title.textContent = t('closingReading');
+      }
+      if (shouldSave) saveState();
+    }
+
+    function renderSummary() {
+      const s = calcSummary();
+      document.getElementById('sumEngineTotal').textContent = s.engineTotal.toFixed(2);
+      document.getElementById('sumE1').textContent = s.e1Diff.toFixed(2);
+      document.getElementById('sumE2').textContent = s.e2Diff.toFixed(2);
+      document.getElementById('sumKm').textContent = s.kmDiff.toFixed(2);
+      document.getElementById('sumDiesel').textContent = s.dieselUsed.toFixed(2);
+      document.getElementById('historyCountBadge').textContent = state.history.length;
+      updateTotalDutyDisplay();
+    }
+
+    function renderStations() {
+      const list = document.getElementById('stationsList');
+      list.innerHTML = '';
+
+      if (!state.stations.length) {
+        const empty = document.createElement('p');
+        empty.className = 'text-xs text-slate-400 italic';
+        empty.textContent = state.lang === 'hi' ? 'कोई स्टेशन नहीं जोड़ा गया।' : 'No stations added yet.';
+        list.appendChild(empty);
+        return;
+      }
+
+      state.stations.forEach((stationName) => {
+        const isSelected = stationName === state.selectedStation;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `station-pill press-effect px-3.5 py-2 rounded-xl text-sm font-bold border transition ${
+          isSelected
+            ? 'bg-[#102f63] text-white border-[#102f63] shadow-sm'
+            : 'bg-slate-50 text-slate-700 border-slate-300 hover:bg-slate-100'
+        }`;
+        btn.textContent = stationName;
+
+        // Long-press logic (600ms) + right-click to delete
+        let pressTimer = null;
+        let longPressed = false;
+
+        const startPress = () => {
+          longPressed = false;
+          pressTimer = setTimeout(() => {
+            longPressed = true;
+            openConfirmModal(`${t('confirmDeleteStation')} "${stationName}"?`, () => {
+              state.stations = state.stations.filter(s => s !== stationName);
+              if (state.selectedStation === stationName) {
+                state.selectedStation = state.stations[0] || '';
+              }
+              saveState();
+              renderStations();
+            });
+          }, 600);
+        };
+
+        const cancelPress = () => {
+          if (pressTimer) clearTimeout(pressTimer);
+        };
+
+        btn.addEventListener('touchstart', startPress, { passive: true });
+        btn.addEventListener('touchend', cancelPress);
+        btn.addEventListener('touchmove', cancelPress);
+        btn.addEventListener('mousedown', startPress);
+        btn.addEventListener('mouseup', cancelPress);
+        btn.addEventListener('mouseleave', cancelPress);
+
+        btn.addEventListener('contextmenu', (e) => {
+          e.preventDefault();
+          cancelPress();
+          openConfirmModal(`${t('confirmDeleteStation')} "${stationName}"?`, () => {
+            state.stations = state.stations.filter(s => s !== stationName);
+            if (state.selectedStation === stationName) {
+              state.selectedStation = state.stations[0] || '';
+            }
+            saveState();
+            renderStations();
+          });
+        });
+
+        btn.addEventListener('click', () => {
+          if (longPressed) return;
+          state.selectedStation = stationName;
+          saveState();
+          renderStations();
+        });
+
+        list.appendChild(btn);
+      });
+    }
+
+    function renderLineControls() {
+      const container = document.getElementById('lineNumberButtons');
+      container.innerHTML = '';
+
+      for (let i = 1; i <= 5; i++) {
+        const active = state.selectedLine === i;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `press-effect py-2.5 rounded-xl font-extrabold text-base border transition ${
+          active
+            ? 'bg-[#102f63] text-white border-[#102f63] shadow-sm'
+            : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'
+        }`;
+        btn.textContent = i;
+        btn.addEventListener('click', () => {
+          state.selectedLine = i;
+          saveState();
+          renderLineControls();
+        });
+        container.appendChild(btn);
+      }
+
+      document.getElementById('selectedLineBadge').textContent =
+        state.lineType === 'manual' && state.manualLineText.trim()
+          ? state.manualLineText.trim()
+          : `${t('lineWord')} ${state.selectedLine}`;
+
+      document.querySelectorAll('.line-type-btn').forEach(btn => {
+        const type = btn.getAttribute('data-type');
+        const active = state.lineType === type;
+        btn.className = `line-type-btn press-effect py-2.5 px-1 rounded-xl border text-xs font-bold transition ${
+          active
+            ? 'bg-blue-50 text-[#102f63] border-[#102f63] shadow-xs'
+            : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'
+        }`;
+      });
+
+      const manualWrap = document.getElementById('manualLineWrap');
+      if (state.lineType === 'manual') {
+        manualWrap.classList.remove('hidden');
+        document.getElementById('manualLineInput').value = state.manualLineText;
+      } else {
+        manualWrap.classList.add('hidden');
+      }
+    }
+
+    function renderLogs() {
+      const container = document.getElementById('logsContainer');
+      const countBadge = document.getElementById('logCountBadge');
+      countBadge.textContent = `${state.logs.length} ${t('entryWord')}`;
+      container.innerHTML = '';
+
+      if (!state.logs.length) {
+        const empty = document.createElement('div');
+        empty.className = 'text-center py-6 px-3 text-sm text-slate-400 font-medium leading-relaxed';
+        empty.textContent = t('emptyLogs');
+        container.appendChild(empty);
+        return;
+      }
+
+      state.logs.forEach((log) => {
+        const isArr = log.movement === 'arrival';
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between gap-2 p-3 rounded-xl bg-slate-50 border border-slate-200';
+
+        const lineLabel = log.lineType === 'manual' && log.manualLine
+          ? log.manualLine
+          : `${t('lineWord')} ${log.lineNumber} • ${log.lineType === 'loop' ? t('loopLine') : t('mainLine')}`;
+
+        row.innerHTML = `
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="font-bold text-slate-900 text-sm truncate">${escapeHtml(log.station)}</span>
+              <span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase ${
+                isArr ? 'bg-blue-100 text-[#102f63]' : 'bg-orange-100 text-[#c2410c]'
+              }">${isArr ? t('arrival') : t('departure')}</span>
+            </div>
+            <div class="text-xs text-slate-500 mt-0.5 truncate">${escapeHtml(lineLabel)}</div>
+          </div>
+          <div class="flex items-center gap-2.5 shrink-0">
+            <span class="text-sm font-extrabold tabular-nums text-slate-900">${log.time}</span>
+            <button type="button" data-del="${log.id}" class="w-7 h-7 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 flex items-center justify-center text-sm font-bold" title="${t('delete')}">×</button>
+          </div>
+        `;
+
+        row.querySelector('[data-del]').addEventListener('click', () => {
+          openConfirmModal(t('confirmDeleteLog'), () => {
+            state.logs = state.logs.filter(item => item.id !== log.id);
+            saveState();
+            renderLogs();
+          });
+        });
+
+        container.appendChild(row);
+      });
+    }
+
+    function renderHistoryModal() {
+      const container = document.getElementById('historyListContainer');
+      container.innerHTML = '';
+
+      if (!state.history.length) {
+        container.innerHTML = `<div class="text-center py-8 text-sm text-slate-400 font-medium">${t('noHistory')}</div>`;
+        return;
+      }
+
+      state.history.forEach((h) => {
+        const card = document.createElement('div');
+        card.className = 'bg-white rounded-xl p-3.5 border border-slate-200 shadow-xs space-y-1.5';
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold text-[#102f63] bg-blue-50 px-2 py-0.5 rounded-md border border-blue-100">${escapeHtml(h.date)}</span>
+            <span class="text-xs font-bold text-slate-600">${escapeHtml(h.wagonNo || 'TW')}</span>
+          </div>
+          <div class="text-sm font-bold text-slate-900 tabular-nums">
+            ${t('signOn')}: ${h.signOn || '--:--'} | ${t('signOff')}: ${h.signOff || '--:--'}
+          </div>
+          <div class="grid grid-cols-3 gap-1.5 text-[11px] bg-slate-50 rounded-lg p-2 text-center font-semibold text-slate-700 tabular-nums">
+            <div>${t('engineRun')}: ${h.summary.engineTotal.toFixed(2)}</div>
+            <div>${t('distanceRun')}: ${h.summary.kmDiff.toFixed(2)}</div>
+            <div>${t('fuelUsed')}: ${h.summary.dieselUsed.toFixed(2)} L</div>
+          </div>
+          <div class="flex items-center justify-between text-xs text-slate-500 pt-1">
+            <span>${h.logsCount} ${t('entryWord')}</span>
+            <button type="button" data-hdel="${h.id}" class="text-rose-600 font-bold hover:underline">${t('delete')}</button>
+          </div>
+        `;
+        card.querySelector('[data-hdel]').addEventListener('click', () => {
+          state.history = state.history.filter(x => x.id !== h.id);
+          saveState();
+          renderSummary();
+          renderHistoryModal();
+        });
+        container.appendChild(card);
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // =========================================================
+    // 6. Modals & Drawer Controls
+    // =========================================================
+    function openDrawer() {
+      document.getElementById('drawerBackdrop').classList.remove('opacity-0', 'pointer-events-none');
+      document.getElementById('drawerPanel').classList.remove('translate-x-full');
+    }
+
+    function closeDrawer() {
+      document.getElementById('drawerBackdrop').classList.add('opacity-0', 'pointer-events-none');
+      document.getElementById('drawerPanel').classList.add('translate-x-full');
+    }
+
+    function openTimeEditModal(field) {
+      editingTimeField = field;
+      const currentVal = state.currentDuty[field] || getNowHHMM();
+      document.getElementById('timeModalInput').value = currentVal;
+      const modal = document.getElementById('timeModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeTimeEditModal() {
+      const modal = document.getElementById('timeModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      editingTimeField = null;
+    }
+
+    function openHistoryModal() {
+      renderHistoryModal();
+      const modal = document.getElementById('historyModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeHistoryModal() {
+      const modal = document.getElementById('historyModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // =========================================================
+    // 7. Export Functions (CSV & JSON)
+    // =========================================================
+    function downloadFile(filename, content, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function exportCSV() {
+      if (!state.logs.length && !state.history.length) {
+        showToast(t('noLogsToExport'));
+        return;
+      }
+      const headers = ['Date', 'WagonNo', 'Station', 'Movement', 'Line', 'LineType', 'Time24h'];
+      const rows = state.logs.map(l => [
+        state.currentDuty.date || getTodayDateStr(),
+        state.currentDuty.wagonNo || '',
+        l.station,
+        l.movement,
+        l.lineType === 'manual' ? (l.manualLine || 'Manual') : l.lineNumber,
+        l.lineType,
+        l.time
+      ]);
+      const csv = '\uFEFF' + [headers, ...rows]
+        .map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(','))
+        .join('\n');
+      downloadFile(`tower_wagon_log_${Date.now()}.csv`, csv, 'text/csv;charset=utf-8;');
+    }
+
+    function exportJSON() {
+      downloadFile(`tower_wagon_backup_${Date.now()}.json`, JSON.stringify(state, null, 2), 'application/json');
+    }
+
+    // =========================================================
+    // 8. Event Listeners Wiring
+    // =========================================================
+    function recordMovement(movement) {
+      if (!state.selectedStation) {
+        showToast(t('selectStationFirst'));
+        return;
+      }
+      const nowTime = getNowHHMM();
+      const entry = {
+        id: Date.now() + Math.floor(Math.random() * 1000),
+        station: state.selectedStation,
+        lineNumber: state.selectedLine,
+        lineType: state.lineType,
+        manualLine: state.lineType === 'manual' ? state.manualLineText.trim() : '',
+        movement,
+        time: nowTime
+      };
+      state.logs.unshift(entry); // reverse chronological
+      saveState();
+      renderLogs();
+      showToast(`${t('logAddedToast')} ${entry.station} (${nowTime})`);
+    }
+
+    function bindEvents() {
+      // Header language & menu
+      document.getElementById('langToggleBtn').addEventListener('click', () => {
+        state.lang = state.lang === 'hi' ? 'en' : 'hi';
+        saveState();
+        applyLanguage();
+      });
+
+      document.getElementById('menuOpenBtn').addEventListener('click', openDrawer);
+      document.getElementById('menuCloseBtn').addEventListener('click', closeDrawer);
+      document.getElementById('drawerBackdrop').addEventListener('click', closeDrawer);
+
+      // Drawer actions
+      document.getElementById('menuHistoryBtn').addEventListener('click', () => {
+        closeDrawer();
+        openHistoryModal();
+      });
+      document.getElementById('exportCsvBtn').addEventListener('click', () => {
+        closeDrawer();
+        exportCSV();
+      });
+      document.getElementById('exportJsonBtn').addEventListener('click', () => {
+        closeDrawer();
+        exportJSON();
+      });
+      document.getElementById('resetDutyBtn').addEventListener('click', () => {
+        closeDrawer();
+        openConfirmModal(t('confirmResetDuty'), () => {
+          state.currentDuty = getDefaultState().currentDuty;
+          state.logs = [];
+          saveState();
+          renderSignTimes();
+          renderReadingInputs();
+          renderSummary();
+          renderLogs();
+        });
+      });
+      document.getElementById('clearAllBtn').addEventListener('click', () => {
+        closeDrawer();
+        openConfirmModal(t('confirmClearAll'), () => {
+          state = getDefaultState();
+          saveState();
+          applyLanguage();
+          renderReadingInputs();
+          renderStations();
+          renderLineControls();
+          renderLogs();
+          renderSummary();
+        });
+      });
+
+      // Sign On / Sign Off
+      document.getElementById('signOnBtn').addEventListener('click', () => {
+        const now = getNowHHMM();
+        state.currentDuty.signOn = now;
+        state.currentDuty.date = getTodayDateStr();
+        saveState();
+        renderSignTimes();
+        showToast(`${t('signOnToast')} ${now}`);
+      });
+
+      document.getElementById('signOffBtn').addEventListener('click', () => {
+        const now = getNowHHMM();
+        state.currentDuty.signOff = now;
+        saveState();
+        renderSignTimes();
+        showToast(`${t('signOffToast')} ${now}`);
+      });
+
+      // Time Edit Modal
+      document.getElementById('timeModalCancelBtn').addEventListener('click', closeTimeEditModal);
+      document.getElementById('timeModalSaveBtn').addEventListener('click', () => {
+        if (editingTimeField) {
+          state.currentDuty[editingTimeField] = document.getElementById('timeModalInput').value;
+          saveState();
+          renderSignTimes();
+        }
+        closeTimeEditModal();
+      });
+
+      // Confirm Modal
+      document.getElementById('confirmCancelBtn').addEventListener('click', closeConfirmModal);
+      document.getElementById('confirmOkBtn').addEventListener('click', () => {
+        const cb = pendingConfirmCallback;
+        closeConfirmModal();
+        if (typeof cb === 'function') cb();
+      });
+
+      // History Modal
+      document.getElementById('openHistoryBtn').addEventListener('click', openHistoryModal);
+      document.getElementById('historyModalCloseBtn').addEventListener('click', closeHistoryModal);
+
+      // Save Duty to History
+      document.getElementById('saveDutyBtn').addEventListener('click', () => {
+        const summary = calcSummary();
+        const record = {
+          id: Date.now(),
+          date: state.currentDuty.date || getTodayDateStr(),
+          wagonNo: state.currentDuty.wagonNo || '',
+          signOn: state.currentDuty.signOn,
+          signOff: state.currentDuty.signOff,
+          summary,
+          logsCount: state.logs.length
+        };
+        state.history.unshift(record);
+        saveState();
+        renderSummary();
+        showToast(t('dutySavedToast'));
+      });
+
+      // Readings inputs auto-save & live recalc
+      document.getElementById('wagonNumberInput').addEventListener('input', (e) => {
+        state.currentDuty.wagonNo = e.target.value;
+        saveState();
+      });
+
+      const readingMap = [
+        ['openE1', 'open', 'e1'],
+        ['openE2', 'open', 'e2'],
+        ['openKm', 'open', 'km'],
+        ['openDiesel', 'open', 'diesel'],
+        ['closeE1', 'close', 'e1'],
+        ['closeE2', 'close', 'e2'],
+        ['closeKm', 'close', 'km'],
+        ['closeDiesel', 'close', 'diesel']
+      ];
+      readingMap.forEach(([id, group, field]) => {
+        document.getElementById(id).addEventListener('input', (e) => {
+          state.currentDuty[group][field] = e.target.value;
+          saveState();
+          renderSummary();
+        });
+      });
+
+      // Station Add
+      const addStationHandler = () => {
+        const input = document.getElementById('stationInput');
+        const val = input.value.trim();
+        if (!val) {
+          showToast(t('enterStationName'));
+          return;
+        }
+        if (!state.stations.includes(val)) {
+          state.stations.push(val);
+        }
+        state.selectedStation = val;
+        input.value = '';
+        saveState();
+        renderStations();
+      };
+      document.getElementById('addStationBtn').addEventListener('click', addStationHandler);
+      document.getElementById('stationInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          addStationHandler();
+        }
+      });
+
+      // Line Type Buttons
+      document.querySelectorAll('.line-type-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.lineType = btn.getAttribute('data-type');
+          saveState();
+          renderLineControls();
+        });
+      });
+
+      document.getElementById('manualLineInput').addEventListener('input', (e) => {
+        state.manualLineText = e.target.value;
+        saveState();
+        renderLineControls();
+      });
+
+      // Arrival & Departure Buttons
+      document.getElementById('arrivalBtn').addEventListener('click', () => recordMovement('arrival'));
+      document.getElementById('departureBtn').addEventListener('click', () => recordMovement('departure'));
+    }
+
+    // =========================================================
+    // 9. App Initialization
+    // =========================================================
+    // 9. App Initialization & PWA Service Worker Registration
+    // =========================================================
+    let deferredInstallPrompt = null;
+
+    function initPWA() {
+      // Capture Chrome's install prompt event
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        const banner = document.getElementById('pwaInstallBanner');
+        if (banner) banner.classList.remove('hidden');
+      });
+
+      const installBtn = document.getElementById('pwaInstallBtn');
+      if (installBtn) {
+        installBtn.addEventListener('click', async () => {
+          if (!deferredInstallPrompt) return;
+          deferredInstallPrompt.prompt();
+          const { outcome } = await deferredInstallPrompt.userChoice;
+          if (outcome === 'accepted') {
+            showToast(t('appInstalledToast'));
+          }
+          deferredInstallPrompt = null;
+          document.getElementById('pwaInstallBanner').classList.add('hidden');
+        });
+      }
+
+      window.addEventListener('appinstalled', () => {
+        const banner = document.getElementById('pwaInstallBanner');
+        if (banner) banner.classList.add('hidden');
+        deferredInstallPrompt = null;
+      });
+
+      // Register inline Service Worker (required by Chrome for PWA install)
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+        const swCode = `
+          const CACHE_NAME = 'tw-logbook-v1';
+          self.addEventListener('install', (e) => {
+            self.skipWaiting();
+          });
+          self.addEventListener('activate', (e) => {
+            e.waitUntil(self.clients.claim());
+          });
+          self.addEventListener('fetch', (e) => {
+            e.respondWith(
+              fetch(e.request).catch(() => caches.match(e.request))
+            );
+          });
+        `;
+        try {
+          const blob = new Blob([swCode], { type: 'application/javascript' });
+          const swUrl = URL.createObjectURL(blob);
+          navigator.serviceWorker.register(swUrl).catch(() => {});
+        } catch (err) {
+          // Ignore SW registration errors in sandboxed previews
+        }
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      bindEvents();
+      renderReadingInputs();
+      renderStations();
+      applyLanguage();
+      updateClock();
+      setInterval(updateClock, 1000);
+      initPWA();
+    });
+  </script>
+</body>
+</html>
+```
