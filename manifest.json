@@ -1,0 +1,25 @@
+{
+"name": "टावर वैगन लॉगबुक",
+"short_name": "TW Logbook",
+"description": "टावर वैगन लॉगबुक - भारतीय रेलवे फ़ील्ड ऑपरेशन ऐप",
+"start_url": "./index.html",
+"scope": "./",
+"display": "standalone",
+"orientation": "portrait",
+"background_color": "#f1f5f9",
+"theme_color": "#102f63",
+"icons": [
+{
+"src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='36' fill='%23102f63'/%3E%3Crect x='46' y='42' width='100' height='80' rx='16' fill='none' stroke='white' stroke-width='12'/%3E%3Ccircle cx='70' cy='146' r='12' fill='white'/%3E%3Ccircle cx='122' cy='146' r='12' fill='white'/%3E%3Cline x1='58' y1='80' x2='134' y2='80' stroke='white' stroke-width='10'/%3E%3C/svg%3E",
+"sizes": "192x192",
+"type": "image/svg+xml",
+"purpose": "any maskable"
+},
+{
+"src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='96' fill='%23102f63'/%3E%3Crect x='122' y='112' width='268' height='214' rx='40' fill='none' stroke='white' stroke-width='32'/%3E%3Ccircle cx='186' cy='390' r='32' fill='white'/%3E%3Ccircle cx='326' cy='390' r='32' fill='white'/%3E%3Cline x1='154' y1='214' x2='358' y2='214' stroke='white' stroke-width='26'/%3E%3C/svg%3E",
+"sizes": "512x512",
+"type": "image/svg+xml",
+"purpose": "any maskable"
+}
+]
+}
